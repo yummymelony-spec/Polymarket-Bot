@@ -778,6 +778,16 @@ async def stats_printer(state: BotState):
         )
 
 # ─────────────────────────────────────────────
+# HEARTBEAT  (runs as background task)
+# ─────────────────────────────────────────────
+
+async def heartbeat(session: aiohttp.ClientSession):
+    """Sends a short 'Bot is alive' message to Telegram every 5 minutes."""
+    while True:
+        await asyncio.sleep(300)  # 5 minutes
+        await send_telegram_notification(session, "💚 Bot läuft noch")
+
+# ─────────────────────────────────────────────
 # DAILY RESET
 # ─────────────────────────────────────────────
 
@@ -839,6 +849,7 @@ async def main():
             leaderboard_loop(session, target_wallets),
             stats_printer(state),
             daily_reset(state),
+            heartbeat(session),
         )
 
 if __name__ == "__main__":
