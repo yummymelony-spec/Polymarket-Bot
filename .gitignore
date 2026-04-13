@@ -1,0 +1,18 @@
+# Environment files
+.env
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# IDE / editor
+.vscode/
+.idea/
+
+# Railway
+.railway/
+
+# Optional submodule/content folder
+Projekt/
