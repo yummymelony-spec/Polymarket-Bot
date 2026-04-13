@@ -1,0 +1,7 @@
+python-dotenv
+aiohttp
+websockets
+py-clob-client
+requests
+flask
+groq
