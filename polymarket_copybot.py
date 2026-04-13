@@ -811,6 +811,21 @@ async def main():
 
     connector = aiohttp.TCPConnector(limit=50)
     async with aiohttp.ClientSession(connector=connector) as session:
+        # ── Startup Telegram notification ─────────────────────────
+        _mode = "🟡 DRY-RUN (kein echtes Geld)" if os.getenv("DRY_RUN", "1") == "1" else "🔴 LIVE"
+        await send_telegram_notification(
+            session,
+            (
+                f"🚀 *Polymarket Copy-Bot ist online!*\n"
+                f"━━━━━━━━━━━━━━━━━━━━\n"
+                f"💰 Budget:        ${TOTAL_BUDGET_USDC:.2f} USDC\n"
+                f"👛 Top-N Wallets: {TOP_N_WALLETS}\n"
+                f"⚙️ Modus:         {_mode}\n"
+                f"━━━━━━━━━━━━━━━━━━━━\n"
+                f"Bot läuft und überwacht den Markt."
+            ),
+        )
+
         # Initial leaderboard fetch
         initial = await fetch_top_wallets(session)
         if initial:
@@ -820,11 +835,6 @@ async def main():
             log.info("Using fallback target wallets from TARGET_WALLETS env: %s", [w[:8] + "…" for w in target_wallets])
         else:
             log.warning("No target wallets available. Set TARGET_WALLETS in .env or fix leaderboard fetch.")
-
-        await send_telegram_notification(
-            session,
-            f"Polymarket Copy-Bot started in {'DRY-RUN' if os.getenv('DRY_RUN','1')=='1' else 'LIVE'} mode with ${TOTAL_BUDGET_USDC:.2f} budget.",
-        )
 
         if WEBHOOK_URL and TELEGRAM_TOKEN:
             webhook_thread = threading.Thread(target=start_webhook_server, daemon=True)
